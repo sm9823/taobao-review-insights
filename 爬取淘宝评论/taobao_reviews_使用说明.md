@@ -10,16 +10,12 @@
 
 ## 一、脚本目录在哪里
 
-本脚本当前所在目录：
-
-```text
-C:\Users\夏紫轩\Desktop\Python\基于真实淘宝评论的不同品牌充电宝用户关注点对比分析 - 副本\爬取淘宝评论
-```
+本脚本位于项目目录下的“爬取淘宝评论”文件夹中。
 
 运行脚本前，PowerShell 要先进入这个目录：
 
 ```powershell
-cd "C:\Users\夏紫轩\Desktop\Python\基于真实淘宝评论的不同品牌充电宝用户关注点对比分析 - 副本\爬取淘宝评论"
+cd "你的项目目录\爬取淘宝评论"
 ```
 
 进入目录后可以用下面的命令确认脚本存在：
@@ -210,7 +206,7 @@ python .\taobao_reviews.py "商品链接" --max-pages 2 --out 测试评论
 脚本需要商品链接参数，并且需要在终端里运行，不能只靠双击。请使用：
 
 ```powershell
-cd "D:\夏紫轩\Documents\deepseek-harness\default-workspace"
+cd "你的项目目录\爬取淘宝评论"
 python .\taobao_reviews.py "商品链接" --max-pages 5 --out 测试评论
 ```
 
