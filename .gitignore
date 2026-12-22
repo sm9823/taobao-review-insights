@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.bak*
+.idea/
+API Key.txt
+*.lnk
+输出/
+
+# 如果不想上传约 10MB 的 JSON 备份，可取消下一行注释
+ 爬取淘宝评论/taobao_reviews.json

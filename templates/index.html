@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%231c3434%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f5f5f0%27%3E%E8%AF%84%3C/text%3E%3C/svg%3E">
+  <title>评见 · 充电宝品牌关注点对比</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到分析内容</a>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="充电宝品牌关注点首页">
+      <span class="brand-mark">评</span>
+      <span><strong>评见</strong><small>POWER BANK INSIGHTS</small></span>
+    </a>
+    <div class="nav-label">你的品牌评论研究室</div>
+    <nav aria-label="页面导航">
+      <a href="#overview" class="nav-link active"><span class="nav-icon">◫</span>洞察概览<span class="nav-index">01</span></a>
+      <a href="#compare" class="nav-link"><span class="nav-icon">▥</span>品牌对比<span class="nav-index">02</span></a>
+      <a href="#cloud" class="nav-link"><span class="nav-icon">✧</span>关键词云<span class="nav-index">03</span></a>
+      <a href="#evidence" class="nav-link"><span class="nav-icon">≡</span>评论证据<span class="nav-index">04</span></a>
+      <a href="#report" class="nav-link"><span class="nav-icon">▤</span>分析报告<span class="nav-index">05</span></a>
+    </nav>
+    <div class="sidebar-note">
+      <span class="status-dot"></span> 本地真实评论 · 可追溯分析
+      <p>从一句评论出发，<br>看见不同品牌的用户关注点。</p>
+      <a href="#cloud">开始探索 <span>↗</span></a>
+    </div>
+    <div class="sidebar-footer">PYTHON COURSE PROJECT<br><span>让数据，有迹可循。</span></div>
+  </aside>
+
+  <main id="main" class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">品牌评论研究室 <span>/</span> 不同品牌充电宝用户关注点对比分析</div>
+      <div class="local-status"><span class="status-dot"></span>本地运行</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">LISTEN TO REAL REVIEWS</p>
+        <h1>不同品牌，<br class="mobile-break">不同的关注点<span>。</span></h1>
+        <p class="hero-description">基于真实淘宝评论，比较不同品牌充电宝的用户关注点。</p>
+      </div>
+      <form action="{{ url_for('index') }}" method="get" class="category-form">
+        <label for="brand">当前分析品牌</label>
+        <div class="category-control">
+          <select id="brand" name="brand">
+            <option value="全部" {{ 'selected' if brand == '全部' else '' }}>全部品牌</option>
+            {% for name in brands %}<option value="{{ name }}" {{ 'selected' if brand == name else '' }}>{{ name }}</option>{% endfor %}
+          </select>
+          <button class="button button-dark" type="submit">查看分析 <span>↗</span></button>
+        </div>
+      </form>
+    </section>
+    {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+    <section id="overview" class="section">
+      <div class="section-heading"><div><span class="section-number">01</span><h2>洞察概览</h2></div><span class="scope-tag">{{ '全部品牌' if brand == '全部' else brand }}</span></div>
+      <div class="metric-grid">
+        <article class="metric-card"><div class="metric-label">有效评论<span>↗</span></div><div class="metric-value">{{ '{:,}'.format(summary.total) }}<small>条</small></div><div class="metric-caption">清洗后的当前品牌范围样本</div></article>
+        <article class="metric-card"><div class="metric-label">覆盖品牌<span>▥</span></div><div class="metric-value">{{ brands|length }}<small>个</small></div><div class="metric-caption">全数据中的品牌数量</div></article>
+        <article class="metric-card"><div class="metric-label">带图评论率<span>▧</span></div><div class="metric-value">{% if summary.image_rate is not none %}{{ '%.1f'|format(summary.image_rate) }}{% else %}—{% endif %}<small>%</small></div><div class="metric-caption">带图评论 {{ summary.image_count }} 条</div></article>
+        <article class="metric-card"><div class="metric-label">商家回复率<span>↩</span></div><div class="metric-value">{% if summary.reply_rate is not none %}{{ '%.1f'|format(summary.reply_rate) }}{% else %}—{% endif %}<small>%</small></div><div class="metric-caption">有商家回复的评论 {{ summary.reply_count }} 条</div></article>
+      </div>
+      <div class="overview-grid">
+        <article class="panel topic-panel">
+          <div class="panel-heading"><div><h3>用户在谈论什么</h3><p>当前品牌范围的话题提及率</p></div><div class="legend"><span><i class="dot positive"></i>关注点提及率</span></div></div>
+          <div class="topic-list">
+            {% for item in summary.topics %}
+            <div class="topic-row">
+              <a class="topic-name" href="{{ url_for('index', brand=brand, topic=item.name, _anchor='evidence') }}">{{ item.name }} <span>↗</span></a>
+              <div class="topic-bars">
+                <div class="bar-line"><div class="bar-track"><div class="bar-fill positive" style="width:{{ item.rate or 0 }}%"></div></div><span>{% if item.rate is not none %}{{ '%.1f'|format(item.rate) }}%{% else %}无样本{% endif %}</span></div>
+              </div>
+              <div class="topic-count">{{ '{:,}'.format(item.total) }}<small>条提及</small></div>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="footnote">提及率 = 提到该话题的评论数 ÷ 当前范围评论总数。一条评论可以涉及多个话题；提到某话题不等于对该话题不满。</p>
+        </article>
+        <article class="insight-panel">
+          <span class="eyebrow">A LITTLE CONTEXT</span>
+          <h3>先理解样本，<br>再谈品牌差异。</h3>
+          <div class="cleaning-step"><span>原始评论</span><strong>{{ '{:,}'.format(summary.cleaning.raw) }}</strong></div>
+          <div class="cleaning-step"><span>无效记录</span><strong>− {{ '{:,}'.format(summary.cleaning.invalid) }}</strong></div>
+          <div class="cleaning-step"><span>重复记录</span><strong>− {{ '{:,}'.format(summary.cleaning.duplicates) }}</strong></div>
+          <div class="cleaning-step cleaning-result"><span>全量有效评论</span><strong>{{ '{:,}'.format(summary.cleaning.total) }}</strong></div>
+          <p>话题提及比例只描述用户在谈什么，不代表满意度或好评率。数据来自每个品牌单个商品链接的公开评论样本。</p>
+          <a href="#evidence">带着问题，回看原文 <span>→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="section">
+      <div class="section-heading"><div><span class="section-number">02</span><h2>不同品牌，不同关注</h2></div><span class="section-caption">始终对比全量有效数据中的所有品牌</span></div>
+      <div class="comparison-grid">
+        <article class="panel distribution-panel">
+          <div class="panel-heading"><div><h3>样本分布</h3><p>理解各品牌的评论样本规模</p></div><span class="small-tag">{{ brands|length }} 个品牌</span></div>
+          {% set max_count = (summary.brands | map(attribute='total') | max) if summary.brands else 1 %}
+          <div class="distribution-list">
+          {% for item in summary.brands %}
+            <a class="distribution-row {{ 'selected' if item.name == brand else '' }}" href="{{ url_for('index', brand=item.name, _anchor='overview') }}">
+              <span>{{ item.name }}</span><div class="distribution-track"><i style="width:{{ item.total / (max_count or 1) * 100 }}%"></i></div><strong>{{ '{:,}'.format(item.total) }}</strong>
+            </a>
+          {% endfor %}
+          </div>
+          <p class="footnote">各品牌样本量接近，但仍需同时关注样本规模和时间范围。</p>
+        </article>
+        <article class="panel heatmap-panel">
+          <div class="panel-heading"><div><h3>品牌关注点图谱</h3><p>点击色块，查看对应品牌和话题的评论</p></div><div class="heatmap-key"><span>低</span><i></i><span>高</span></div></div>
+          <div class="table-scroll">
+            <table class="heatmap brand-heatmap">
+              <caption class="visually-hidden">各品牌提及各话题的评论占该品牌评论总量的比例</caption>
+              <thead><tr><th scope="col">品牌</th>{% for item in summary.topics %}<th scope="col">{{ item.name }}</th>{% endfor %}</tr></thead>
+              <tbody>{% for item in summary.brands %}<tr><th scope="row">{{ item.name }}</th>{% for subject in summary.topics %}{% set rate = item.topics.get(subject.name, 0) or 0 %}<td><a class="heat-cell {{ 'heat-dark' if rate > 60 else '' }}" style="background:rgba(29,105,91,{{ 0.04 + rate * 0.0075 }})" href="{{ url_for('index', brand=item.name, topic=subject.name, _anchor='evidence') }}" aria-label="{{ item.name }}，{{ subject.name }}，提及比例 {{ '%.1f'|format(rate) }}%">{{ '%.1f'|format(rate) }}<small>%</small></a></td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          <p class="footnote">颜色只表示话题提及比例，不代表满意度或品牌质量；各品牌样本都来自单个商品链接。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="cloud" class="section">
+      <div class="section-heading"><div><span class="section-number">03</span><h2>让关键词浮出水面</h2></div><a class="button button-dark cloud-download-button" href="{{ url_for('cloud_image', brand=brand) }}" aria-label="下载当前品牌的词云图片"><span>⇩</span> 下载词云图片</a></div>
+      <div class="cloud-grid">
+        <article class="panel cloud-panel">
+          <div class="panel-heading"><div><h3>可点击词云</h3><p>点击词语下载相关评论 Excel，文件也会保存到项目“输出”文件夹</p></div><span class="small-tag">{{ '全部品牌' if brand == '全部' else brand }}</span></div>
+          {% if cloud_svg %}<div class="word-cloud" aria-label="可点击关键词云">{{ cloud_svg | safe }}</div>{% else %}<div class="empty-state"><span>✧</span><h4>暂时没有可显示的词云</h4><p>{{ cloud_error or '当前范围没有足够的有效关键词。' }}</p></div>{% endif %}
+          <div class="cloud-bottom"><span><i class="status-dot"></i> 字号反映关键词的相对提及量</span><a href="#evidence">查看评论证据 ↗</a></div>
+        </article>
+        <article class="panel keyword-panel">
+          <div class="panel-heading"><div><h3>高频关键词</h3><p>按提及该词的评论条数排序</p></div></div>
+          <ol class="keyword-list">
+            {% for item in summary.keywords[:10] %}<li><a href="{{ url_for('index', brand=brand, keyword=item.word, _anchor='evidence') }}"><span class="keyword-rank">{{ '%02d'|format(loop.index) }}</span><strong>{{ item.word }}</strong><span class="keyword-count">{{ '{:,}'.format(item.count) }}<small> 条</small></span><span class="keyword-arrow">↗</span></a></li>{% endfor %}
+          </ol>
+          <p class="footnote">点击列表中的词语可预览原文；同一条评论里重复出现的词只计一次。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="evidence" class="section">
+      <div class="section-heading"><div><span class="section-number">04</span><h2>每个发现，都有原文</h2></div><a class="button button-outline" href="{{ url_for('export_excel', brand=brand, keyword=keyword, topic=topic, capacity=capacity) }}">导出相关评论 Excel <span>↓</span></a></div>
+      <article class="panel evidence-panel">
+        <form action="{{ url_for('index', _anchor='evidence') }}" method="get" class="evidence-filters brand-filters">
+          <div class="field keyword-field"><label for="keyword">关键词</label><input id="keyword" name="keyword" value="{{ keyword }}" placeholder="输入关键词，如：快充" maxlength="80"></div>
+          <div class="field"><label for="filter-brand">品牌</label><select id="filter-brand" name="brand"><option value="全部" {{ 'selected' if brand == '全部' else '' }}>全部品牌</option>{% for name in brands %}<option value="{{ name }}" {{ 'selected' if brand == name else '' }}>{{ name }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="topic">关注点</label><select id="topic" name="topic"><option value="">全部关注点</option>{% for item in summary.topics %}<option value="{{ item.name }}" {{ 'selected' if topic == item.name else '' }}>{{ item.name }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="capacity">购买规格</label><select id="capacity" name="capacity"><option value="">全部规格</option>{% for item in capacities %}<option value="{{ item }}" {{ 'selected' if capacity == item else '' }}>{{ item }}</option>{% endfor %}</select></div>
+          <button class="button button-dark" type="submit">筛选评论</button>
+          <a class="reset-link" href="{{ url_for('index', brand=brand, _anchor='evidence') }}">重置</a>
+        </form>
+        <p class="filter-hint">按分词结果匹配关键词；点击词云或高频关键词可快速筛选。关键词、关注点、规格筛选主要影响评论区与 Excel。</p>
+        <div class="evidence-status"><span>找到 <strong>{{ '{:,}'.format(evidence.total) }}</strong> 条相关评论{% if keyword %} · 关键词 <strong>“{{ keyword }}”</strong>{% endif %}{% if topic %} · 关注点 <strong>{{ topic }}</strong>{% endif %}</span><span>当前品牌范围：{{ '全部品牌' if brand == '全部' else brand }}</span></div>
+        {% if evidence.rows %}
+        <div class="table-scroll">
+          <table class="evidence-table brand-evidence-table">
+            <caption class="visually-hidden">相关评论明细</caption>
+            <thead><tr><th scope="col">编号 / 品牌</th><th scope="col">购买规格</th><th scope="col">评论原文</th><th scope="col">图片 / 商家回复</th></tr></thead>
+            <tbody>{% for row in evidence.rows %}<tr>
+              <td><span class="review-id">#{{ row.id }}</span><span class="review-category">{{ row.brand }}</span><span class="review-id">{{ row.date or '日期未标注' }}</span></td>
+              <td><span class="sku-text">{{ row.sku or '未标注' }}</span>{% if row.power %}<span class="review-id">{{ row.power }}</span>{% endif %}</td>
+              <td class="review-text">{% if row.review|length > 180 %}<details><summary>{{ row.review[:180] }}… <span>展开全文</span></summary><p>{{ row.review }}</p></details>{% else %}{{ row.review }}{% endif %}<div class="review-meta">用户：{{ row.user_nick or '未提供' }} · 评价类型：{{ row.rate_type or '未标注' }}</div></td>
+              <td><div class="tag-row">{% if row.image_count %}<span class="label-pill positive">图片 {{ row.image_count }}</span>{% else %}<span class="label-pill muted">无图</span>{% endif %}{% if row.has_reply %}<span class="label-pill positive">商家回复</span>{% else %}<span class="label-pill muted">无回复</span>{% endif %}</div>{% if row.seller_reply %}<details class="review-text reply-details"><summary>查看回复</summary><p>{{ row.seller_reply }}</p></details>{% endif %}</td>
+            </tr>{% endfor %}</tbody>
+          </table>
+        </div>
+        <div class="evidence-footer"><p>Excel 包含全部匹配记录并同时保存到项目“输出”文件夹；话题是关键词规则匹配结果，提及不等于满意或负面。当前数据没有原始评论链接，报告以评论编号对应原 CSV。</p><div class="pagination">{% if evidence.page > 1 %}<a href="{{ url_for('index', brand=brand, keyword=keyword, topic=topic, capacity=capacity, page=evidence.page - 1, _anchor='evidence') }}" aria-label="上一页">←</a>{% else %}<span class="disabled">←</span>{% endif %}<span>{{ evidence.page }} / {{ evidence.pages or 1 }}</span>{% if evidence.page < evidence.pages %}<a href="{{ url_for('index', brand=brand, keyword=keyword, topic=topic, capacity=capacity, page=evidence.page + 1, _anchor='evidence') }}" aria-label="下一页">→</a>{% else %}<span class="disabled">→</span>{% endif %}</div></div>
+        {% else %}<div class="empty-state compact"><span>⌕</span><h4>没有找到匹配的评论</h4><p>可以换一个关键词，或放宽品牌、关注点与规格条件。</p></div>{% endif %}
+      </article>
+    </section>
+
+    <section id="report" class="section">
+      <div class="section-heading"><div><span class="section-number">05</span><h2>把洞察，写进报告</h2></div><span class="section-caption">WORD DOCUMENT · .DOCX</span></div>
+      <article class="report-panel">
+        <div class="report-intro"><span class="eyebrow">FROM REVIEWS TO INSIGHTS</span><h3>一份有真实评论支撑的<br>品牌关注点报告。</h3><p>汇总样本概况、品牌关注点差异、词云图和典型评论证据，生成可编辑的 Word 文档。</p><div class="report-chips"><span>样本概览</span><span>品牌对比</span><span>词云图</span><span>统计表</span><span>分析建议</span></div><div class="report-scope">报告范围 <strong>{{ '全部品牌' if brand == '全部' else brand }}</strong><br><small>报告使用当前品牌的全部清洗后评论，不受评论明细筛选影响。</small></div></div>
+        <form id="report-form" action="{{ url_for('report') }}" method="post" class="report-form">
+          <input type="hidden" name="brand" value="{{ brand }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="field"><label for="api-key">DeepSeek API Key <span>可选，直接填写</span></label><input id="api-key" name="api_key" type="password" placeholder="粘贴你的 API Key" autocomplete="off" spellcheck="false"><small>密钥仅用于本次请求，不保存到文件或浏览器存储。</small></div>
+          <div class="field"><label for="model">模型名称</label><input id="model" name="model" value="deepseek-chat" maxlength="100" spellcheck="false" autocomplete="off"></div>
+          <p class="api-notice">点击 AI 生成时，将向 DeepSeek 发送当前品牌及全品牌的汇总统计，不发送评论原文；调用会使用你的 API 额度。</p>
+          <div class="report-actions"><button class="button button-dark" type="submit" name="mode" value="ai">使用 DeepSeek 生成 Word <span>↗</span></button><button class="button button-outline" type="submit" name="mode" value="offline">下载统计版 Word</button></div>
+          <p class="report-helper">没有 API Key，也可以先生成包含统计表、词云和本地解读的 Word。生成的文件同时保存到项目“输出”文件夹。</p>
+          <div id="report-status" class="report-status" role="status" aria-live="polite" hidden></div>
+          <noscript><p class="footnote">启用 JavaScript 后可以看到生成进度；当前也可直接提交并下载文档。</p></noscript>
+        </form>
+      </article>
+    </section>
+    <footer class="page-footer"><span>评见 · 从数据到洞察，从结论回到证据。</span><span>Python 期末作业 / 淘宝评论分析</span></footer>
+  </main>
+</body>
+</html>
