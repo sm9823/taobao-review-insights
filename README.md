@@ -64,7 +64,7 @@ http://127.0.0.1:5051
 也可以在 PowerShell 里手动运行：
 
 ```powershell
-cd "C:\Users\夏紫轩\Desktop\Python\基于真实淘宝评论的不同品牌充电宝用户关注点对比分析 - 副本"
+# 在项目根目录打开 PowerShell 后执行
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
